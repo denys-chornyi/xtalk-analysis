@@ -9,10 +9,12 @@
 #ifndef symbolic_hpp
 #define symbolic_hpp
 
+#include <functional>
 #include <iostream>
 #include <optional>
 #include <string>
 #include <map>
+#include <memory>
 
 // TODO: instead of using shared_ptr for expresions how about using a global vector<unique_ptr> ?
 

@@ -9,6 +9,7 @@
 #ifndef timing_hpp
 #define timing_hpp
 
+#include <chrono>
 #include <stack>
 #include <iostream>
 
