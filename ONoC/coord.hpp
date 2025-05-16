@@ -12,6 +12,7 @@
 #include "../libs/tinyxml2/tinyxml2.h"
 #include <string>
 #include <cmath>
+#include <vector>
 
 struct Coord {
     double x, y; // (0,0) is top-left corner
