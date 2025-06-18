@@ -12,5 +12,5 @@ set(
 )
 
 add_executable(xtalk-analysis ${SOURCE_FILES})
-target_compile_options(xtalk-analysis PRIVATE -m64 -Ofast -g)
+target_compile_options(xtalk-analysis PRIVATE -Ofast -g)
 target_link_libraries(xtalk-analysis Threads::Threads m) # m = Math Library

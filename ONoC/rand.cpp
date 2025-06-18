@@ -8,6 +8,7 @@
 
 #include "rand.hpp"
 #include <thread>
+#include <algorithm>
 
 using namespace std;
 

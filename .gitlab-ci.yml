@@ -1,0 +1,10 @@
+stages:
+  - build
+
+include:
+  - remote: "https://gitlab.lrz.de/clouda/tool-programs/tools-containers/raw/main/gitlab-ci-templates/build-docker.yml"
+
+
+build_and_upload:
+  stage: build
+  extends: .build-docker-container

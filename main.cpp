@@ -21,9 +21,15 @@ using namespace std;
 // TODO: review GRU configs, maybe having a MRR is a good thing for filtering, even when a bend is possible...
 
 int main(int argc, char* argv[]) {
-    
-    TechParams techParams;
-    
+    if (argc != 2) {
+        cerr << "Wrong number of parameters, expected 1" << endl;
+        return 100;
+    }
+
+    char* input_file_path = argv[0];
+
+    TechParams techParams{};
+
     // Proton+
 //    techParams.loss.drop = 0.5;
 //    techParams.loss.bending = 0.005;
@@ -33,7 +39,7 @@ int main(int argc, char* argv[]) {
 //    techParams.loss.splitter = 0.2;
 //    techParams.loss.modulator = 1;
 //    techParams.loss.demodulator = 1;
-    
+
 //    // TVLSI
     techParams.loss.drop = 1;
     techParams.loss.bending = 0.005;
@@ -71,15 +77,8 @@ int main(int argc, char* argv[]) {
     Xtalk::GRUReducer::precalculateReducedGRUMatrices(techParams, true);
     
     XML::ReaderLegacy reader {};
-    
-    //reader.read("/Users/alex/Documents/Alexandre/TUM/PhD/PSION 3/psion-sa/Tests/3 More testing after some optimization/1. 16 node, smallest grid, best result, actual correct opt. func. for comparison/model_result.xml");
-    
-    //reader.read("/Users/alex/Documents/Alexandre/TUM/PhD/PSION 2/Testing/TVLSI 16mm 256msg/Final test files/First test/model_result.xml");
-    //reader.read("/Users/alex/Documents/Alexandre/TUM/PhD/PSION 2/Testing/TVLSI 16mm 256msg/Final test files/Second test/saved_during_optimization.xml");
-    reader.read("/Users/alex/Documents/Alexandre/TUM/PhD/PSION 2/Testing/TVLSI 16mm 256msg/Final test files/Third test/saved_during_optimization.xml"); // <---------
+    reader.read(input_file_path);
 
-    //reader.read("/Users/alex/Documents/Alexandre/TUM/PhD/PSION 2/Testing/Manual comparison tests/Testing logs/10/model_result.xml");
-    
     StructurePtr structure = reader.structure;
     SolutionPtr solution = reader.solution;
     
@@ -92,8 +91,8 @@ int main(int argc, char* argv[]) {
     
     cout << solution->usedWavelengths().count() << endl;
     
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::FirstOrderNoise, "/Users/alex/Documents/Alexandre/TUM/PhD/matrix-xtalk-calculations/Testing for paper/Test case 1/snr_results_1st.csv");
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::InfiniteOrderNoise, "/Users/alex/Documents/Alexandre/TUM/PhD/matrix-xtalk-calculations/Testing for paper/Test case 1/snr_results_inf.csv");
+    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::FirstOrderNoise, "/output/snr_results_1st.csv");
+    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::InfiniteOrderNoise, "/output/snr_results_inf.csv");
     
     return 0;
 }
