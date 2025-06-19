@@ -11,4 +11,5 @@ FROM gitlab.lrz.de:5005/clouda/tool-programs/tools-containers/base:latest
 WORKDIR /app/
 COPY --from=builder /build/xtalk-analysis .
 
-CMD ["/app/xtalk-analysis", "/input/input.xml"]
+ENTRYPOINT ["/app/xtalk-analysis"]
+CMD []
