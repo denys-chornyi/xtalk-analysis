@@ -9,3 +9,5 @@ include:
 build_and_upload:
   stage: build
   extends: .build-docker-container
+  rules:
+    - when: never
