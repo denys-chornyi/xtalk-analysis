@@ -8,8 +8,7 @@ RUN make all
 
 FROM gitlab.lrz.de:5005/clouda/tool-programs/tools-containers/base:latest
 
-WORKDIR /app/
-COPY --from=builder /build/xtalk-analysis .
+COPY --from=builder /build/xtalk-analysis /usr/bin/xtalk-analysis
 
-ENTRYPOINT ["/app/xtalk-analysis"]
+ENTRYPOINT ["xtalk-analysis"]
 CMD []
