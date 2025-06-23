@@ -20,13 +20,25 @@ using namespace std;
 
 // TODO: review GRU configs, maybe having a MRR is a good thing for filtering, even when a bend is possible...
 
-int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        cerr << "Wrong number of parameters, expected 1" << endl;
+int main(int argc, char *argv[]) {
+    if (argc == 1) {
+        cout << "xtalk-analysis <input file> <output directory>" << endl;
+        return 101;
+    }
+    if (argc != 3) {
+        cerr << "Wrong number of parameters, expected 2 (input path, output folder)" << endl;
         return 100;
     }
 
-    char* input_file_path = argv[0];
+    char *input_file_path = argv[1];
+    char *_output_dir_path = argv[2];
+
+    std::string output_dir_path;
+    output_dir_path.append(_output_dir_path);
+
+    if (!std::string_view(output_dir_path).ends_with("/")) {
+        output_dir_path.append("/");
+    }
 
     TechParams techParams{};
 
@@ -90,10 +102,17 @@ int main(int argc, char* argv[]) {
     }
     
     cout << solution->usedWavelengths().count() << endl;
-    
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::FirstOrderNoise, "/output/snr_results_1st.csv");
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::InfiniteOrderNoise, "/output/snr_results_inf.csv");
-    
+
+    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::SignalOnly,
+                     output_dir_path + "snr_results_signal_only_totals.json",
+                     output_dir_path + "snr_results_signal_only.csv");
+    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::FirstOrderNoise,
+                     output_dir_path + "snr_results_1st_totals.json",
+                     output_dir_path + "snr_results_1st.csv");
+    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::InfiniteOrderNoise,
+                     output_dir_path + "snr_results_inf_totals.json",
+                     output_dir_path + "snr_results_inf.csv");
+
     return 0;
 }
 

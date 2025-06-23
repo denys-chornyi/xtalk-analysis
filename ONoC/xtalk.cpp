@@ -13,8 +13,10 @@
 
 using namespace std;
 
-void Xtalk::calculate(StructurePtr structure, SolutionPtr solution, TechParams techParams, TransferMatrix::Type matrixType, string resultsFile) {
-    
+void
+Xtalk::calculate(StructurePtr structure, SolutionPtr solution, TechParams techParams, TransferMatrix::Type matrixType,
+                 string totalsResultFile, string resultsFile) {
+
     using ChosenSolver = Xtalk::Solver::BiCGSTAB;
     auto ordering = Xtalk::VertexOrdering::CuthillMcKee(structure);
     
@@ -213,17 +215,23 @@ void Xtalk::calculate(StructurePtr structure, SolutionPtr solution, TechParams t
     cout << totalInputPower << endl;
     cout << totalOutputSignalPower << endl;
     cout << totalOutputNoisePower << endl;
-    
-    
-    
-//    ofstream file;
-//    file.open(resultsFile);
-//    for (auto& msg : structure->messages) {
-//        file << msg.id << "," << sameWavelengthSNRPerMessage.get(msg) << "," << otherWavelengthsSNRPerMessage.get(msg) << "," << totalSNRPerMessage.get(msg) << endl;
-//    }
-//    file.close();
-    
-    
+
+    ofstream totals_file;
+    totals_file.open(totalsResultFile);
+    totals_file << "{\"totalInputPower\": " << totalInputPower << ", \"totalOutputSignalPower\": "
+                << totalOutputSignalPower << ", \"totalOutputNoisePower\": " << totalOutputNoisePower << "}" << endl;
+    totals_file.close();
+
+    ofstream file;
+    file.open(resultsFile);
+    file << "messageId,sameWavelengthSNR,otherWavelengthSNR,totalSNR" << endl;
+    for (auto &msg: structure->messages) {
+        file << msg.id << "," << sameWavelengthSNRPerMessage.get(msg) << "," << otherWavelengthsSNRPerMessage.get(msg)
+             << "," << totalSNRPerMessage.get(msg) << endl;
+    }
+    file.close();
+
+
     // Note: this measures ALL sources of xtalk, namely
     // 1) this message to itself (through 2+ order xtalk)
     // 2) other messages on this wavelength to this message
