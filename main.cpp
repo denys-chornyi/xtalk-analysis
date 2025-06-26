@@ -7,31 +7,33 @@
 //
 
 #include "ONoC/main.hpp"
+#include "rfl/json.hpp"
 
 #include <fstream>
 
 using namespace std;
 
 #if __APPLE__
-    #define THREAD_COUNT (7)
+#define THREAD_COUNT (7)
 #elif __linux__ && TUM
-    #define THREAD_COUNT (48)
+#define THREAD_COUNT (48)
 #endif
 
 // TODO: review GRU configs, maybe having a MRR is a good thing for filtering, even when a bend is possible...
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
-        cout << "xtalk-analysis <input file> <output directory>" << endl;
+        cout << "xtalk-analysis <input file> <tech params file path> <output directory>" << endl;
         return 101;
     }
-    if (argc != 3) {
-        cerr << "Wrong number of parameters, expected 2 (input path, output folder)" << endl;
+    if (argc != 4) {
+        cerr << "Wrong number of parameters, expected 3 (input path, tech params file path, output folder)" << endl;
         return 100;
     }
 
     char *input_file_path = argv[1];
-    char *_output_dir_path = argv[2];
+    char *tech_params_file = argv[2];
+    char *_output_dir_path = argv[3];
 
     std::string output_dir_path;
     output_dir_path.append(_output_dir_path);
@@ -40,67 +42,29 @@ int main(int argc, char *argv[]) {
         output_dir_path.append("/");
     }
 
-    TechParams techParams{};
+    std::ifstream techParamsJson(tech_params_file);
+    std::stringstream techParamsBuf;
+    techParamsBuf << techParamsJson.rdbuf();
 
-    // Proton+
-//    techParams.loss.drop = 0.5;
-//    techParams.loss.bending = 0.005;
-//    techParams.loss.crossing = 0.15;
-//    techParams.loss.through = 0;
-//    techParams.loss.propagationPerUnitLength = 0.000'15; // in dB/um
-//    techParams.loss.splitter = 0.2;
-//    techParams.loss.modulator = 1;
-//    techParams.loss.demodulator = 1;
+    const auto techParams = rfl::json::read<TechParams>(techParamsBuf.str(), YYJSON_READ_ALLOW_INF_AND_NAN).value();
+    techParamsJson.close();
 
-//    // TVLSI
-    techParams.loss.drop = 1;
-    techParams.loss.bending = 0.005;
-    techParams.loss.crossing = 0.05;
-    techParams.loss.through = 0.005;
-    techParams.loss.propagationPerUnitLength = 0.000'027'4; // in dB/um
-    techParams.loss.splitter = 0.2;
-    techParams.loss.modulator = 1;
-    techParams.loss.demodulator = 1;
-    
-//    // DEBUG
-//    techParams.loss.drop =   100.0;
-//    techParams.loss.bending =  1.0;
-//    techParams.loss.crossing = 0.01;
-//    techParams.loss.through =  0.0001;
-//    techParams.loss.propagationPerUnitLength = 0; // in dB/um
-//    techParams.loss.splitter = 0;
-//    techParams.loss.modulator = 0;
-//    techParams.loss.demodulator = 0;
-    
-    techParams.xtalk.crossingSideSpill = 40;
-    techParams.xtalk.crossingBackReflection = numeric_limits<double>::infinity();
-    techParams.xtalk.ringOnStateSpill = 25;
-    techParams.xtalk.ringOffStateDrop = 20;
-    techParams.xtalk.opticalTerminatorBackReflection = 50;
-    
-    techParams.other.laserEfficiency = 0.2;
-    techParams.other.couplingEfficiency = 0.9;
-    techParams.other.receiverSensitivity = -20; // in dBm
-    techParams.other.thermalTuningPowerPerMRR = 0.06; // in mW
-    techParams.other.modulatorPowerPerWavelength = 0.025; // in mW
-    techParams.other.demodulatorPowerPerWavelength = 0.05; // in mW
-    
     GRU::Generic::precalculateUsageToSupportiveConfigsMapping();
     Xtalk::GRUReducer::precalculateReducedGRUMatrices(techParams, true);
-    
-    XML::ReaderLegacy reader {};
+
+    XML::ReaderLegacy reader{};
     reader.read(input_file_path);
 
     StructurePtr structure = reader.structure;
     SolutionPtr solution = reader.solution;
-    
+
     solution->techParams = techParams;
-    
+
     // TODO: Just because solution.cpp code is incomplete
-    for (auto& msg : solution->messages) {
+    for (auto &msg: solution->messages) {
         solution->usedWavelengths_var.incrementUsage(msg.wavelength().value());
     }
-    
+
     cout << solution->usedWavelengths().count() << endl;
 
     Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::SignalOnly,
