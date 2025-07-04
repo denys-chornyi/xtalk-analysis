@@ -107,7 +107,37 @@ void XML::ReaderLegacy::read(const string& filePath) {
 
     
     // TODO: read optimizer params
-    
+
+    TechParams::Loss loss{};
+    TechParams::Xtalk xTalk{};
+    TechParams::Other other{};
+    // all settings used here are not used inside of xtalk, so they can be ignored
+    ifXML(losses,
+        // loss attributes
+        lossesNode->FirstChildElement("propagation")->QueryDoubleText(&loss.propagationPerUnitLength);
+        lossesNode->FirstChildElement("cross")->QueryDoubleText(&loss.crossing);
+        lossesNode->FirstChildElement("drop")->QueryDoubleText(&loss.drop);
+        lossesNode->FirstChildElement("bend")->QueryDoubleText(&loss.bending);
+        lossesNode->FirstChildElement("through")->QueryDoubleText(&loss.through);
+
+        // xtalk attributes
+        lossesNode->FirstChildElement("crossingSideSpill")->QueryDoubleText(&xTalk.crossingSideSpill);
+        lossesNode->FirstChildElement("crossingBackReflection")->QueryDoubleText(&xTalk.crossingBackReflection);
+        lossesNode->FirstChildElement("ringOnStateSpill")->QueryDoubleText(&xTalk.ringOnStateSpill);
+        lossesNode->FirstChildElement("ringOffStateDrop")->QueryDoubleText(&xTalk.ringOffStateDrop);
+        lossesNode->FirstChildElement("opticalTerminatorBackReflection")->QueryDoubleText(&xTalk.opticalTerminatorBackReflection);
+
+        // other attributes
+        lossesNode->FirstChildElement("receiverSensitivity")->QueryDoubleText(&other.receiverSensitivity);
+    );
+
+    TechParams techParams{
+        .loss = loss,
+        .xtalk = xTalk,
+        .other = other
+    };
+    solution->techParams = techParams;
+
     cout << " -done" << endl;
 }
 

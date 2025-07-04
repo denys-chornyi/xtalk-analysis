@@ -7,7 +7,6 @@
 //
 
 #include "ONoC/main.hpp"
-#include "rfl/json.hpp"
 
 #include <fstream>
 
@@ -23,17 +22,16 @@ using namespace std;
 
 int main(int argc, char *argv[]) {
     if (argc == 1) {
-        cout << "xtalk-analysis <input file> <tech params file path> <output directory>" << endl;
+        cout << "xtalk-analysis <input file> <output directory>" << endl;
         return 101;
     }
-    if (argc != 4) {
-        cerr << "Wrong number of parameters, expected 3 (input path, tech params file path, output folder)" << endl;
+    if (argc != 3) {
+        cerr << "Wrong number of parameters, expected 3 (input path, output folder)" << endl;
         return 100;
     }
 
     char *input_file_path = argv[1];
-    char *tech_params_file = argv[2];
-    char *_output_dir_path = argv[3];
+    char *_output_dir_path = argv[2];
 
     std::string output_dir_path;
     output_dir_path.append(_output_dir_path);
@@ -42,23 +40,14 @@ int main(int argc, char *argv[]) {
         output_dir_path.append("/");
     }
 
-    std::ifstream techParamsJson(tech_params_file);
-    std::stringstream techParamsBuf;
-    techParamsBuf << techParamsJson.rdbuf();
-
-    const auto techParams = rfl::json::read<TechParams>(techParamsBuf.str(), YYJSON_READ_ALLOW_INF_AND_NAN).value();
-    techParamsJson.close();
-
     GRU::Generic::precalculateUsageToSupportiveConfigsMapping();
-    Xtalk::GRUReducer::precalculateReducedGRUMatrices(techParams, true);
 
     XML::ReaderLegacy reader{};
     reader.read(input_file_path);
 
+    Xtalk::GRUReducer::precalculateReducedGRUMatrices(reader.solution->techParams, true);
     StructurePtr structure = reader.structure;
     SolutionPtr solution = reader.solution;
-
-    solution->techParams = techParams;
 
     // TODO: Just because solution.cpp code is incomplete
     for (auto &msg: solution->messages) {
@@ -67,19 +56,18 @@ int main(int argc, char *argv[]) {
 
     cout << solution->usedWavelengths().count() << endl;
 
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::SignalOnly,
+    Xtalk::calculate(structure, solution, Xtalk::TransferMatrix::Type::SignalOnly,
                      output_dir_path + "snr_results_signal_only_totals.json",
                      output_dir_path + "snr_results_signal_only.csv");
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::FirstOrderNoise,
+    Xtalk::calculate(structure, solution, Xtalk::TransferMatrix::Type::FirstOrderNoise,
                      output_dir_path + "snr_results_1st_totals.json",
                      output_dir_path + "snr_results_1st.csv");
-    Xtalk::calculate(structure, solution, techParams, Xtalk::TransferMatrix::Type::InfiniteOrderNoise,
+    Xtalk::calculate(structure, solution, Xtalk::TransferMatrix::Type::InfiniteOrderNoise,
                      output_dir_path + "snr_results_inf_totals.json",
                      output_dir_path + "snr_results_inf.csv");
 
     return 0;
 }
-
 
 
 // Since only a few rows in the result of Ax=b are needed, is there a method that takes advantage of that?
@@ -93,7 +81,6 @@ int main(int argc, char *argv[]) {
 // Only change coeffs in matrix for GRUs that changed
 // Do matrix changes using triplets
 // Use prune function to set zeros, etc
-
 
 
 // Using sparse LU decomp, no iterative method, using starting solution not possible
@@ -113,5 +100,3 @@ int main(int argc, char *argv[]) {
 // Eigen in parallel: for the current size of matrices it does not cross the threshold of being faster to run in parallel
 // Reordering of rwgs in the matrix does not produce any appreciable time reductions both for BiCGSTAB and SparseLU, both when doing general analysis of the PLT *and* when using the current solution to compress all the non-zero coeffs to the bottom right of the matrix
 // ...?
-
-

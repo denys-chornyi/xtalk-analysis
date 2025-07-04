@@ -8,7 +8,6 @@ find_package(Threads REQUIRED)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(BUILD_SHARED_LIBS OFF)
-add_subdirectory(libs/reflect.cpp)
 aux_source_directory(ONoC/ OnOCFiles)
 
 set(
@@ -17,4 +16,4 @@ set(
 
 add_executable(xtalk-analysis ${SOURCE_FILES})
 target_compile_options(xtalk-analysis PRIVATE -O3 -g)
-target_link_libraries(xtalk-analysis Threads::Threads m reflectcpp) # m = Math Library
+target_link_libraries(xtalk-analysis Threads::Threads m) # m = Math Library

@@ -14,12 +14,13 @@
 using namespace std;
 
 void
-Xtalk::calculate(StructurePtr structure, SolutionPtr solution, TechParams techParams, TransferMatrix::Type matrixType,
+Xtalk::calculate(StructurePtr structure, SolutionPtr solution, TransferMatrix::Type matrixType,
                  string totalsResultFile, string resultsFile) {
 
     using ChosenSolver = Xtalk::Solver::BiCGSTAB;
     auto ordering = Xtalk::VertexOrdering::CuthillMcKee(structure);
-    
+
+    TechParams techParams = solution->techParams;
     
     double totalInputPower = 0;
     double totalOutputSignalPower = 0;

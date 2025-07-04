@@ -235,7 +235,7 @@ inline bool operator<=(const Xtalk::GRUReducer::GRUConfigBasic& lhs, const Xtalk
 inline bool operator>=(const Xtalk::GRUReducer::GRUConfigBasic& lhs, const Xtalk::GRUReducer::GRUConfigBasic& rhs) { return !(lhs < rhs); }
 
 
-void calculate(StructurePtr structure, SolutionPtr solution, TechParams techParams, TransferMatrix::Type matrixType, std::string totalsResultFile, std::string resultsFile);
+void calculate(StructurePtr structure, SolutionPtr solution, TransferMatrix::Type matrixType, std::string totalsResultFile, std::string resultsFile);
 
 }
 
