@@ -303,31 +303,31 @@ void XML::ReaderLegacy::readSolutionGRU(XMLElement* currentNode) {
     int TR = -2;
     int BL = -2;
     int BR = -2;
-    
-    auto& gru = solution->grus[id];
+
+    bool horizontalWg = false;
+    bool verticalWg = false;
+
+    auto &gru = solution->grus[id];
     ifXML(solution,
-          
           ifXML(corners,
-                ifXML(TL, TLNode->QueryIntAttribute("state", &TL))
-                ifXML(TR, TRNode->QueryIntAttribute("state", &TR))
-                ifXML(BL, BLNode->QueryIntAttribute("state", &BL))
-                ifXML(BR, BRNode->QueryIntAttribute("state", &BR))
-                )
+              ifXML(TL, TLNode->QueryIntAttribute("state", &TL))
+              ifXML(TR, TRNode->QueryIntAttribute("state", &TR))
+              ifXML(BL, BLNode->QueryIntAttribute("state", &BL))
+              ifXML(BR, BRNode->QueryIntAttribute("state", &BR))
           )
-    
-    
-    if (TL == 0) { TL = -2; }
-    else if (TL > 0) { TL--; }
-    
-    if (TR == 0) { TR = -2; }
-    else if (TR > 0) { TR--; }
-    
-    if (BL == 0) { BL = -2; }
-    else if (BL > 0) { BL--; }
-    
-    if (BR == 0) { BR = -2; }
-    else if (BR > 0) { BR--; }
-    
+          ifXML(verticalWg, verticalWgNode->QueryBoolText(&verticalWg))
+          ifXML(horizontalWg, horizontalWgNode->QueryBoolText(&horizontalWg))
+    )
+
+
+    if (TL == 0) { TL = -2; } else if (TL > 0) { TL--; }
+
+    if (TR == 0) { TR = -2; } else if (TR > 0) { TR--; }
+
+    if (BL == 0) { BL = -2; } else if (BL > 0) { BL--; }
+
+    if (BR == 0) { BR = -2; } else if (BR > 0) { BR--; }
+
     gru.chosenConfiguration().corner(GRU::Corner::TopLeft) = GRU::Specialized::Config::Corner::rawValue(TL);
     gru.chosenConfiguration().corner(GRU::Corner::TopRight) = GRU::Specialized::Config::Corner::rawValue(TR);
     gru.chosenConfiguration().corner(GRU::Corner::BottomLeft) = GRU::Specialized::Config::Corner::rawValue(BL);
@@ -335,42 +335,44 @@ void XML::ReaderLegacy::readSolutionGRU(XMLElement* currentNode) {
     
     
     Structure::GRURef ref = structure->grus[gru.id];
-    for (auto& msg : solution->messages) {
+    gru.chosenConfiguration().centerCrossingH = horizontalWg;
+    gru.chosenConfiguration().centerCrossingV = verticalWg;
+
+    /*
+    for (auto &msg: solution->messages) {
         if (contains(msg.usedGRUs, ref)) {
             if (contains(msg.usedRwgs, ref->waveguideForPort(::GRU::Port::Top)) &&
                 contains(msg.usedRwgs, ref->waveguideForPort(::GRU::Port::Bottom))) {
                 gru.chosenConfiguration().centerCrossingV = true;
             }
-            
+
             if (contains(msg.usedRwgs, ref->waveguideForPort(::GRU::Port::Left)) &&
                 contains(msg.usedRwgs, ref->waveguideForPort(::GRU::Port::Right))) {
                 gru.chosenConfiguration().centerCrossingH = true;
             }
-            
-            
-            for (auto corner : ::GRU::Corner::all) {
+
+
+            for (auto corner: ::GRU::Corner::all) {
                 if (contains(msg.usedRwgs, ref->waveguideForPort(corner.adjacentPorts().first)) &&
                     contains(msg.usedRwgs, ref->waveguideForPort(corner.adjacentPorts().second))) {
-                    
-                    
                     bool thisCorner =
-                        gru.chosenConfiguration().corner(corner).isEmpty() ||
-                        (gru.chosenConfiguration().corner(corner).hasMRR() && gru.chosenConfiguration().corner(corner).MRRMessageID() != msg.wavelength());
-                    
-                    bool otherCorner = (gru.chosenConfiguration().corner(corner.opposite()).hasMRR() && gru.chosenConfiguration().corner(corner.opposite()).MRRMessageID() == msg.wavelength());
-                    
+                            gru.chosenConfiguration().corner(corner).isEmpty() ||
+                            (gru.chosenConfiguration().corner(corner).hasMRR() && gru.chosenConfiguration().
+                             corner(corner).MRRMessageID() != msg.wavelength());
+
+                    bool otherCorner = (gru.chosenConfiguration().corner(corner.opposite()).hasMRR() && gru.
+                                        chosenConfiguration().corner(corner.opposite()).MRRMessageID() == msg.
+                                        wavelength());
+
                     if (thisCorner && otherCorner) {
-                        
                         gru.chosenConfiguration().centerCrossingH = true;
                         gru.chosenConfiguration().centerCrossingV = true;
-                        
                     }
-                    
                 }
             }
-            
         }
     }
+    */
 }
 
 void XML::ReaderLegacy::readSolutionMessage(XMLElement* currentNode) {
